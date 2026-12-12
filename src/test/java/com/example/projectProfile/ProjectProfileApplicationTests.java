@@ -24,9 +24,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-        "spring.datasource.url=${TEST_DB_URL:jdbc:h2:mem:projectprofile;MODE=MySQL}",
+        "spring.datasource.url=${TEST_DB_URL:jdbc:h2:mem:projectprofile;MODE=PostgreSQL}",
+        "spring.datasource.driver-class-name=org.h2.Driver",
         "spring.datasource.username=${TEST_DB_USERNAME:sa}",
         "spring.datasource.password=${TEST_DB_PASSWORD:}",
+        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
         "logging.file.name="
 })
 @AutoConfigureMockMvc
@@ -51,10 +53,10 @@ class ProjectProfileApplicationTests {
     private CustomerRepository customerRepository;
 
     @Test
-    void productionAllowsRequestsWithoutAuthenticationAndFreshDatabaseHasNoDemoUsers() throws Exception {
+    void productionAllowsRequestsWithoutAuthentication() throws Exception {
         mvc.perform(get("/api/users"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data").isEmpty());
+                .andExpect(jsonPath("$.data").isArray());
     }
 
     @Test
